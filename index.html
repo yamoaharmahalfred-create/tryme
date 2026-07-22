@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>black.over</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.dark {
+            background-color: #1a1a1a;
+            color: #eee;
+        }
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+        }
+        h1 {
+            margin: 0;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        .search-bar {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        body.dark .search-bar {
+            background-color: #333;
+            border-color: #555;
+            color: #eee;
+        }
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .video-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        body.dark .video-card {
+            background: #2a2a2a;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        }
+        .video-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* CSS Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .video-card {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .video-card video {
+            transition: transform 0.4s ease;
+        }
+
+        .video-card:hover video {
+            transform: scale(1.03);
+        }
+
+        button {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+        }
+
+        .upload-section, header {
+            animation: scaleIn 0.5s ease;
+        }
+        .video-card video,
+        .video-card iframe {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border: none;
+            display: block;
+        }
+        .video-info {
+            padding: 15px;
+        }
+        .video-info h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        body.dark .video-info h3 {
+            color: #eee;
+        }
+        .video-info p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        body.dark .video-info p {
+            color: #bbb;
+        }
+        .upload-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        body.dark .upload-section {
+            background: #2a2a2a;
+        }
+        .upload-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .upload-form input,
+        .upload-form textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        body.dark .upload-form input,
+        body.dark .upload-form textarea {
+            background-color: #333;
+            border-color: #555;
+            color: #eee;
+        }
+        .upload-form .full-width {
+            grid-column: 1 / -1;
+        }
+        @media (max-width: 600px) {
+            .upload-form {
+                grid-template-columns: 1fr;
+            }
+        }
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #357abd;
+        }
+        .download-btn {
+            background-color: #27ae60;
+        }
+        .remove-btn {
+            background-color: #e74c3c;
+        }
+        .remove-btn:hover {
+            background-color: #c0392b;
+        }
+        .drop-zone {
+            border: 2px dashed #888;
+            border-radius: 8px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: #3498db;
+            background-color: rgba(52, 152, 219, 0.08);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        body.dark .modal-content {
+            background: #2a2a2a;
+            color: #eee;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #777;
+            font-size: 14px;
+        }
+        body.dark footer {
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>My Class Recordings</h1>
+        <p id="headerSubtitle">Accessible to anyone with the link</p>
+    </header>
+
+    <div class="container">
+        <!-- Top Controls -->
+        <div class="controls">
+            <input type="text" id="searchInput" class="search-bar" placeholder="Search recordings by title or description..." onkeyup="filterVideos()">
+            <button onclick="toggleDarkMode()">🌙 Toggle Dark Mode</button>
+            <button onclick="showPasswordModal()">🔒 Set Password Protection</button>
+            <button id="adminBtn" onclick="handleAdminButton()">🔑 Admin Login</button>
+        </div>
+
+        <div class="upload-section" id="uploadSection" style="display: none;">
+            <h2>Add New Recording</h2>
+
+            <div id="dropZone" class="drop-zone" onclick="document.getElementById('fileInput').click()">
+                <p style="font-size: 20px; margin-bottom: 6px;">📁 Drag & drop a video file here</p>
+                <p style="font-size: 14px; opacity: 0.8;">or click to browse (max 2GB, saved on this device)</p>
+                <input type="file" id="fileInput" accept="video/*" style="display:none;" onchange="handleFileSelect(event)">
+            </div>
+            <p id="fileUploadStatus" style="margin: 8px 0; color: green;"></p>
+
+            <div style="text-align:center; margin: 14px 0; opacity: 0.7;">— or paste a link instead —</div>
+
+            <div class="upload-form">
+                <input type="text" id="videoTitle" placeholder="Title (e.g. Lecture 3: ...)">
+                <input type="text" id="videoDate" placeholder="Date (e.g. July 21, 2026)">
+                <input type="url" id="videoUrl" class="full-width" placeholder="Video URL (direct .mp4 link or YouTube/Vimeo link)" required>
+                <textarea id="videoDesc" class="full-width" placeholder="Short description" rows="2"></textarea>
+            </div>
+            <button onclick="addVideoByUrl()">➕ Add Video by Link</button>
+            <p id="uploadStatus" style="margin-top: 10px; color: green;"></p>
+            <small>
+                Paste a direct video file link (ends in .mp4/.webm/.ogg), a YouTube/Vimeo link, or a regular
+                Google Drive / Dropbox share link — it'll auto-embed. Recommended max file size: <strong>2GB</strong>
+                per video. Files dropped in the box above are saved directly in this browser (not uploaded
+                anywhere) — great for testing, but only visible on this device. For something students on other
+                devices can watch, use a link instead (Dropbox, Google Drive, etc).
+            </small>
+        </div>
+
+        <h2 id="resultsCount">Available Recordings (2)</h2>
+        <div class="video-grid" id="videoGrid">
+            <!-- Videos will be added here dynamically -->
+        </div>
+    </div>
+
+    <footer>
+        <p>Hosted for educational purposes. Share this link with your students.</p>
+        <p>Created with ❤️ for easy sharing</p>
+    </footer>
+
+    <script>
+        // Default sample videos (fixed IDs so they can be reliably removed and won't reappear)
+        const DEFAULT_VIDEOS = [
+            {
+                id: "sample-1",
+                title: "Lecture 1: Introduction to the Course",
+                date: "July 15, 2026",
+                url: "https://www.w3schools.com/html/mov_bbb.mp4",
+                description: "Basics and overview of the subject"
+            },
+            {
+                id: "sample-2",
+                title: "Lecture 2: Core Concepts",
+                date: "July 18, 2026",
+                url: "https://www.w3schools.com/html/mov_bbb.mp4",
+                description: "Deep dive into fundamentals and examples"
+            }
+        ];
+
+        // Single source of truth for the video list, loaded from localStorage.
+        // Every video (sample or added) lives in this one array/key, tracked by id -
+        // so removing one never corrupts or hides the others.
+        let videos;
+        try {
+            const saved = localStorage.getItem('classVideos');
+            videos = saved ? JSON.parse(saved) : DEFAULT_VIDEOS.slice();
+        } catch (e) {
+            videos = DEFAULT_VIDEOS.slice();
+        }
+        if (!localStorage.getItem('classVideos')) {
+            saveVideos(); // first-ever visit: persist the defaults immediately
+        }
+
+        let isProtected = false;
+        let password = "class2026"; // Default demo password - change this!
+
+        // Admin role - controls who can add/remove videos
+        let isAdmin = sessionStorage.getItem('isAdmin') === 'true';
+        let adminPassword = "admin2026"; // Default demo admin password - change this!
+
+        function saveVideos() {
+            localStorage.setItem('classVideos', JSON.stringify(videos));
+        }
+
+        function makeId() {
+            return 'v-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+        }
+
+        // --- IndexedDB: stores actual video file bytes for locally-uploaded files ---
+        function openBlobDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('classVideoBlobs', 1);
+                req.onupgradeneeded = () => req.result.createObjectStore('blobs');
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function putBlob(id, blob) {
+            const db = await openBlobDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('blobs', 'readwrite');
+                tx.objectStore('blobs').put(blob, id);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+        async function getBlob(id) {
+            const db = await openBlobDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('blobs', 'readonly');
+                const req = tx.objectStore('blobs').get(id);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function deleteBlob(id) {
+            const db = await openBlobDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('blobs', 'readwrite');
+                tx.objectStore('blobs').delete(id);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        // --- Drag & drop / file picker for local uploads ---
+        const dropZone = document.getElementById('dropZone');
+        if (dropZone) {
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+            dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    addLocalFile(e.dataTransfer.files[0]);
+                }
+            });
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) addLocalFile(file);
+            event.target.value = ''; // allow re-selecting the same file later
+        }
+
+        const MAX_LOCAL_BYTES = 2 * 1024 * 1024 * 1024; // 2GB
+
+        async function addLocalFile(file) {
+            const status = document.getElementById('fileUploadStatus');
+            if (!file.type.startsWith('video/')) {
+                status.textContent = "❌ That doesn't look like a video file.";
+                status.style.color = "red";
+                return;
+            }
+            if (file.size > MAX_LOCAL_BYTES) {
+                status.textContent = `❌ File is ${(file.size / 1073741824).toFixed(2)}GB — max is 2GB.`;
+                status.style.color = "red";
+                return;
+            }
+
+            status.textContent = "⏳ Saving to this browser...";
+            status.style.color = "#333";
+
+            const id = makeId();
+            try {
+                await putBlob(id, file);
+            } catch (e) {
+                status.textContent = "❌ Couldn't save the file (storage may be full).";
+                status.style.color = "red";
+                return;
+            }
+
+            videos.push({
+                id: id,
+                title: file.name.replace(/\.[^/.]+$/, ''),
+                date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+                source: 'local',
+                description: `Uploaded file (${(file.size / 1048576).toFixed(1)} MB, saved on this device)`
+            });
+            saveVideos();
+            renderVideos();
+
+            status.textContent = "✅ Saved to this browser!";
+            status.style.color = "green";
+        }
+
+        // Detect embeddable link types (YouTube / Vimeo / Google Drive / Dropbox) vs direct video files
+        function getEmbedInfo(url) {
+            const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+            if (ytMatch) {
+                return { type: 'youtube', embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}` };
+            }
+            const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
+            if (vimeoMatch) {
+                return { type: 'vimeo', embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}` };
+            }
+            // Google Drive share links (e.g. https://drive.google.com/file/d/FILE_ID/view?usp=sharing)
+            const driveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/);
+            if (driveMatch) {
+                return { type: 'drive', embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview` };
+            }
+            // Dropbox share links (e.g. https://www.dropbox.com/s/xxxx/file.mp4?dl=0)
+            if (url.includes('dropbox.com')) {
+                const directUrl = url.replace('www.dropbox.com', 'dl.dropboxusercontent.com')
+                                      .replace(/[?&]dl=[01]/, '');
+                return { type: 'direct', playUrl: directUrl };
+            }
+            return { type: 'direct' };
+        }
+
+        function renderVideos(filteredVideos = videos) {
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = '';
+
+            filteredVideos.forEach((video) => {
+                const embed = video.source === 'local' ? { type: 'local' } : getEmbedInfo(video.url);
+                const card = document.createElement('div');
+                card.className = 'video-card';
+
+                let mediaHtml;
+                if (embed.type === 'local') {
+                    mediaHtml = `<video controls id="video-el-${video.id}">Loading...</video>`;
+                } else if (embed.type === 'direct') {
+                    mediaHtml = `<video controls>
+                         <source src="${embed.playUrl || video.url}" type="video/mp4">
+                         Your browser does not support the video tag.
+                       </video>`;
+                } else {
+                    mediaHtml = `<iframe src="${embed.embedUrl}" allowfullscreen allow="autoplay"></iframe>`;
+                }
+
+                card.innerHTML = `
+                    ${mediaHtml}
+                    <div class="video-info">
+                        <h3>${video.title}</h3>
+                        <p><strong>Date:</strong> ${video.date}</p>
+                        <p>${video.description}</p>
+                        <div style="margin-top: 12px; display: flex; gap: 8px;">
+                            <button onclick="copyLink('${video.id}')" style="flex: 1;">🔗 Share Link</button>
+                            ${embed.type === 'direct' ? `<button onclick="downloadVideo('${video.id}')" class="download-btn" style="flex: 1;">⬇️ Download</button>` : ''}
+                            ${isAdmin ? `<button onclick="removeVideo('${video.id}')" class="remove-btn" style="flex: 1;">🗑️ Remove</button>` : ''}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+
+                // For locally-stored files, asynchronously load the blob from IndexedDB into the <video> tag
+                if (embed.type === 'local') {
+                    getBlob(video.id).then(blob => {
+                        const el = document.getElementById(`video-el-${video.id}`);
+                        if (el && blob) {
+                            el.src = URL.createObjectURL(blob);
+                        } else if (el) {
+                            el.outerHTML = '<p style="padding:20px;color:#c0392b;">⚠️ File not found on this device.</p>';
+                        }
+                    });
+                }
+            });
+
+            document.getElementById('resultsCount').textContent =
+                `Available Recordings (${filteredVideos.length})`;
+        }
+
+        function filterVideos() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (!query) {
+                renderVideos(videos);
+                return;
+            }
+            const filtered = videos.filter(v =>
+                v.title.toLowerCase().includes(query) ||
+                v.description.toLowerCase().includes(query)
+            );
+            renderVideos(filtered);
+        }
+
+        function addVideoByUrl() {
+            const status = document.getElementById('uploadStatus');
+            const urlInput = document.getElementById('videoUrl');
+            const url = urlInput.value.trim();
+
+            if (!url) {
+                status.textContent = "❌ Please paste a video URL first!";
+                status.style.color = "red";
+                return;
+            }
+
+            try {
+                new URL(url);
+            } catch (e) {
+                status.textContent = "❌ That doesn't look like a valid URL.";
+                status.style.color = "red";
+                return;
+            }
+
+            const titleInput = document.getElementById('videoTitle');
+            const dateInput = document.getElementById('videoDate');
+            const descInput = document.getElementById('videoDesc');
+
+            videos.push({
+                id: makeId(),
+                title: titleInput.value.trim() || `New Recording ${videos.length + 1}`,
+                date: dateInput.value.trim() || new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+                url: url,
+                description: descInput.value.trim() || "Recently added class recording"
+            });
+            saveVideos();
+            renderVideos();
+
+            status.textContent = "✅ Video added!";
+            status.style.color = "green";
+
+            // Clear the form
+            titleInput.value = '';
+            dateInput.value = '';
+            urlInput.value = '';
+            descInput.value = '';
+        }
+
+        function removeVideo(id) {
+            const video = videos.find(v => v.id === id);
+            if (!video) return;
+            if (!confirm(`Remove "${video.title}"? This can't be undone.`)) return;
+
+            videos = videos.filter(v => v.id !== id);
+            saveVideos();
+            if (video.source === 'local') {
+                deleteBlob(id).catch(() => {});
+            }
+            renderVideos();
+        }
+
+        function copyLink(id) {
+            const shareLink = window.location.href.split('#')[0] + `#video-${id}`;
+            navigator.clipboard.writeText(shareLink).then(() => {
+                alert(`✅ Shareable link copied!\n${shareLink}\n\nAnyone with this link can access the recording.`);
+            });
+        }
+
+        function downloadVideo(id) {
+            const video = videos.find(v => v.id === id);
+            const embed = getEmbedInfo(video.url);
+            const a = document.createElement('a');
+            a.href = embed.playUrl || video.url;
+            a.download = video.title.replace(/[^a-z0-9]/gi, '_') + '.mp4';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function handleAdminButton() {
+            if (isAdmin) {
+                adminLogout();
+            } else {
+                adminLogin();
+            }
+        }
+
+        function adminLogin() {
+            const entered = prompt("Enter admin password:");
+            if (entered === null) return; // cancelled
+            if (entered === adminPassword) {
+                isAdmin = true;
+                sessionStorage.setItem('isAdmin', 'true');
+                updateAdminUI();
+                renderVideos();
+                alert("✅ Admin mode enabled. You can now add and remove recordings.");
+            } else {
+                alert("❌ Incorrect admin password!");
+            }
+        }
+
+        function adminLogout() {
+            isAdmin = false;
+            sessionStorage.removeItem('isAdmin');
+            updateAdminUI();
+            renderVideos();
+        }
+
+        function updateAdminUI() {
+            const uploadSection = document.getElementById('uploadSection');
+            const adminBtn = document.getElementById('adminBtn');
+            const subtitle = document.getElementById('headerSubtitle');
+
+            uploadSection.style.display = isAdmin ? 'block' : 'none';
+            adminBtn.textContent = isAdmin ? '🔓 Admin Logout' : '🔑 Admin Login';
+            subtitle.textContent = isAdmin
+                ? '👑 Admin mode — you can add and remove recordings'
+                : 'Accessible to anyone with the link';
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+        }
+
+        function showPasswordModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'flex';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <h2>🔒 Password Protection</h2>
+                    <p>Enter a password to protect this page (demo):</p>
+                    <input type="password" id="modalPass" placeholder="Enter new password" style="width: 100%; padding: 10px; margin: 15px 0; border-radius: 4px;">
+                    <button onclick="setPassword()">Set Password</button>
+                    <button onclick="this.closest('.modal').remove()" style="background: #e74c3c; margin-left: 10px;">Cancel</button>
+                    <p style="margin-top: 15px; font-size: 13px;">Current: ${isProtected ? 'Enabled' : 'Disabled'}</p>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function setPassword() {
+            const newPass = document.getElementById('modalPass').value.trim();
+            if (newPass) {
+                password = newPass;
+                isProtected = true;
+                alert(`✅ Password protection enabled!\nPassword: ${password}\n\n(Note: This is client-side demo. For real security use server-side.)`);
+                document.querySelector('.modal').remove();
+            }
+        }
+
+        // Simple client-side password check on load (demo)
+        function checkPassword() {
+            if (!isProtected) return true;
+            const entered = prompt("Enter password to access recordings:");
+            if (entered === password) return true;
+            alert("❌ Incorrect password!");
+            return false;
+        }
+
+        // Initialize
+        window.onload = function() {
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark');
+            }
+            updateAdminUI();
+            if (checkPassword()) {
+                renderVideos();
+            } else {
+                document.body.innerHTML = "<h1 style='text-align:center;margin-top:100px;'>Access Denied</h1>";
+            }
+        };
+    </script>
+</body>
+</html>
